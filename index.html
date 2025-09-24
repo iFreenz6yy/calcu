@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login & Signup Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Existing CSS ... */
+        body, html {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            min-width: 100vw;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .bg-video {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            min-width: 100vw;
+            min-height: 100vh;
+            width: auto;
+            height: auto;
+            z-index: -2;
+            object-fit: cover;
+            background: #000;
+        }
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,32,0.16);
+            z-index: -1;
+        }
+        .container {
+            width: 350px;
+            margin: 60px auto;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(18px);
+            border-radius: 14px;
+            box-shadow: 0 0 16px #6ec6ff80;
+            padding: 38px 32px 40px 32px;
+            border: 2px solid #90caf9;
+            position: relative;
+            z-index: 1;
+        }
+        h2 { text-align: center; margin: 0 0 20px; }
+        .tab {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 22px;
+            gap: 18px;
+        }
+        .tab button {
+            background: #e3f2fd;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #333;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+            border: 1.5px solid #90caf9;
+        }
+        .tab button.active {
+            background: #42a5f5;
+            color: #fff;
+            border: 1.5px solid #42a5f5;
+        }
+        .tab button:hover {
+            background: #90caf9;
+            color: #1565c0;
+            box-shadow: 0 0 6px #42a5f577;
+        }
+        .form-group { 
+            margin-bottom: 16px; 
+            position: relative;
+        }
+        label { display: block; margin-bottom: 5px; color: #1976d2; }
+        .input-icon-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+        .input-icon-wrapper input[type="email"] {
+            padding-left: 36px !important;
+            width: 100%;
+            box-sizing: border-box;
+            min-width: 0;
+        }
+        .email-icon {
+            position: absolute;
+            left: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 19px;
+            height: 19px;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+        input[type="text"], input[type="password"], input[type="email"] {
+            width: 100%;
+            padding: 9px;
+            border: 1.5px solid #90caf9;
+            border-radius: 7px;
+            font-size: 15px;
+            background: rgba(255,255,255,0.6);
+            box-sizing: border-box;
+            min-width: 0;
+        }
+        .show-password-btn {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0 4px;
+            color: #1976d2;
+            font-size: 14px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+        }
+        .show-password-btn:hover {
+            color: #42a5f5;
+        }
+        .password-requirements {
+            font-size: 12px;
+            color: #888;
+            margin-top: 3px;
+            margin-bottom: 3px;
+        }
+        .luds-list {
+            margin: 7px 0 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .luds-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #e53935;
+            font-size: 13px;
+            margin-bottom: 2px;
+            transition: color 0.2s;
+        }
+        .luds-item.checked {
+            color: #388e3c;
+        }
+        .luds-check {
+            font-size: 17px;
+            transition: color 0.2s;
+        }
+        .error {
+            color: #e53935;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .success {
+            color: #388e3c;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #42a5f5 60%, #29b6f6 100%);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            font-size: 17px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 8px #90caf944;
+            transition: background 0.2s, box-shadow 0.2s, color 0.2s;
+        }
+        button[type="submit"]:hover {
+            background: linear-gradient(90deg, #1976d2 60%, #039be5 100%);
+            color: #fff;
+            box-shadow: 0 4px 16px #42a5f577;
+        }
+        .hidden { display: none; }
+        .login-logo {
+            display: block;
+            margin: 0 auto 18px auto;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #42a5f5;
+            background: #fff;
+            box-shadow: 0 2px 8px #42a5f540;
+        }
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+            margin-top: -6px;
+        }
+        .remember-me input[type="checkbox"] {
+            margin-right: 6px;
+            accent-color: #42a5f5;
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+        }
+        .remember-me input[type="checkbox"]:hover {
+            box-shadow: 0 0 6px #42a5f577;
+        }
+        .remember-me label {
+            margin: 0;
+            color: #1976d2;
+            font-size: 15px;
+            user-select: none;
+            cursor: pointer;
+        }
+        .social-signup-group {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            margin-bottom: 18px;
+            margin-top: 10px;
+        }
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 0;
+            width: 100%;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+            box-shadow: 0 2px 6px #90caf944;
+            background: #fff;
+        }
+        .social-btn svg {
+            margin-right: 11px;
+            width: 22px;
+            height: 22px;
+        }
+        .social-btn.google { color: #4285F4; border: 1.5px solid #4285F4; }
+        .social-btn.google:hover { background: #e3f0fc; box-shadow: 0 0 8px #4285F477; }
+        .social-btn.facebook { color: #1877F3; border: 1.5px solid #1877F3; }
+        .social-btn.facebook:hover { background: #e8f0ff; box-shadow: 0 0 8px #1877F377; }
+        .social-btn.github { color: #222; border: 1.5px solid #333; }
+        .social-btn.github:hover { background: #f6f8fa; box-shadow: 0 0 8px #33333355; }
+        .or-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 17px 0 10px 0;
+            color: #1976d277;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .or-divider::before, .or-divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1.5px solid #90caf9;
+            margin: 0 10px;
+            opacity: 0.45;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Video -->
+    <video class="bg-video" autoplay loop muted playsinline>
+        <source src="neon.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="bg-overlay"></div>
+    <div class="container">
+        <img src="toxic.png" alt="Logo" class="login-logo" id="loginLogo">
+        <div class="tab">
+            <button id="loginTab" class="active" onclick="showSection('login')">Login</button>
+            <button id="signupTab" onclick="showSection('signup')">Sign Up</button>
+        </div>
+        <div id="loginSection">
+            <h2>Login</h2>
+            <div id="loginMsg"></div>
+            <form id="loginForm" autocomplete="off" onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <div class="input-icon-wrapper">
+                        <input type="email" id="loginEmail" required>
+                        <!-- Inline SVG email icon (small) -->
+                        <svg class="email-icon" viewBox="0 0 24 24" fill="none">
+                            <path d="M2 6.75A2.75 2.75 0 0 1 4.75 4h14.5A2.75 2.75 0 0 1 22 6.75v10.5A2.75 2.75 0 0 1 19.25 20H4.75A2.75 2.75 0 0 1 2 17.25V6.75Zm2.26-.75 7.74 7.12L20 6" stroke="#1976d2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-icon-wrapper">
+                        <input type="password" id="loginPassword" required>
+                        <button type="button" class="show-password-btn" tabindex="-1" onclick="togglePassword('loginPassword', this)">
+                            <span id="loginPassIcon">&#128065;</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Remember me</label>
+                </div>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+        <div id="signupSection" class="hidden">
+            <h2>Sign Up</h2>
+            <!-- Social sign up buttons -->
+            <div class="social-signup-group">
+                <button class="social-btn google" type="button" onclick="socialSignup('Google')">
+                    <!-- Google SVG Icon -->
+                    <svg viewBox="0 0 48 48"><g><path fill="#4285F4" d="M24 9.5c3.54 0 6.58 1.22 9.03 3.22l6.8-6.8C36.2 2.39 30.54 0 24 0 14.73 0 6.41 5.29 2.46 13.01l7.88 6.12C12.01 13.67 17.48 9.5 24 9.5z"/><path fill="#34A853" d="M46.13 24.8c0-1.63-.15-3.21-.43-4.73H24v9.18h12.43c-.54 2.91-2.17 5.38-4.62 7.1l7.19 5.59C43.79 37.26 46.13 31.54 46.13 24.8z"/><path fill="#FBBC05" d="M10.34 28.16A14.49 14.49 0 0 1 9.5 24c0-1.44.24-2.83.67-4.16L2.29 13.01A23.95 23.95 0 0 0 0 24c0 3.8.92 7.39 2.54 10.54z"/><path fill="#EA4335" d="M24 48c6.54 0 12.02-2.17 16.01-5.92l-7.6-5.9c-2.11 1.42-4.81 2.27-8.41 2.27-6.52 0-12-4.17-13.93-9.86l-7.88 6.12C6.41 42.71 14.73 48 24 48z"/></g></svg>
+                    Sign up with Google
+                </button>
+                <button class="social-btn facebook" type="button" onclick="socialSignup('Facebook')">
+                    <!-- Facebook SVG Icon -->
+                    <svg viewBox="0 0 48 48"><path fill="#1877F3" d="M24 0C10.75 0 0 10.75 0 24c0 12.14 9.13 22.12 21 23.85V31.07h-6.3V24H21v-5.4c0-6.31 3.75-9.79 9.5-9.79 2.75 0 5.63.5 5.63.5v6.19h-3.17c-3.12 0-4.09 1.93-4.09 3.91V24h6.96l-1.11 7.07H28.87V47.85C40.87 45.94 50 36.06 50 24 50 10.75 39.25 0 26 0z"/></svg>
+                    Sign up with Facebook
+                </button>
+                <button class="social-btn github" type="button" onclick="socialSignup('GitHub')">
+                    <!-- GitHub SVG Icon -->
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.477 2 2 6.485 2 12.021c0 4.428 2.865 8.184 6.839 9.504.5.091.682-.217.682-.482 0-.238-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.155-1.109-1.463-1.109-1.463-.908-.621.069-.609.069-.609 1.004.07 1.532 1.03 1.532 1.03.892 1.53 2.341 1.089 2.91.833.091-.646.35-1.09.636-1.342-2.222-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.689-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.748-1.026 2.748-1.026.546 1.378.202 2.397.1 2.65.64.701 1.028 1.596 1.028 2.689 0 3.847-2.336 4.695-4.563 4.944.359.309.678.92.678 1.854 0 1.337-.012 2.419-.012 2.75 0 .267.18.577.688.48C19.139 20.202 22 16.447 22 12.02 22 6.485 17.523 2 12 2Z"/>
+                    </svg>
+                    Sign up with GitHub
+                </button>
+            </div>
+            <div class="or-divider">or</div>
+            <div id="signupMsg"></div>
+            <form id="signupForm" autocomplete="off" onsubmit="return handleSignup(event)">
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <div class="input-icon-wrapper">
+                        <input type="email" id="signupEmail" required>
+                        <svg class="email-icon" viewBox="0 0 24 24" fill="none">
+                            <path d="M2 6.75A2.75 2.75 0 0 1 4.75 4h14.5A2.75 2.75 0 0 1 22 6.75v10.5A2.75 2.75 0 0 1 19.25 20H4.75A2.75 2.75 0 0 1 2 17.25V6.75Zm2.26-.75 7.74 7.12L20 6" stroke="#1976d2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <div class="input-icon-wrapper">
+                        <input type="password" id="signupPassword" required oninput="updateLUDSChecklist(this.value)">
+                        <button type="button" class="show-password-btn" tabindex="-1" onclick="togglePassword('signupPassword', this)">
+                            <span id="signupPassIcon">&#128065;</span>
+                        </button>
+                    </div>
+                    <div class="password-requirements">
+                        Password must follow <strong>LUDS8</strong> (Lowercase, Uppercase, Digit, Special character, 8+ chars)
+                    </div>
+                    <ul class="luds-list" id="ludsChecklist">
+                        <li class="luds-item" id="luds-lower"><span class="luds-check">✗</span> At least one lowercase letter</li>
+                        <li class="luds-item" id="luds-upper"><span class="luds-check">✗</span> At least one uppercase letter</li>
+                        <li class="luds-item" id="luds-digit"><span class="luds-check">✗</span> At least one number</li>
+                        <li class="luds-item" id="luds-special"><span class="luds-check">✗</span> At least one special character</li>
+                        <li class="luds-item" id="luds-length"><span class="luds-check">✗</span> At least 8 characters</li>
+                    </ul>
+                </div>
+                <div id="passwordError" class="error"></div>
+                <button type="submit">Sign Up</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        // On page load, try to fill in remembered email
+        window.onload = function() {
+            var remembered = localStorage.getItem('rememberedUser');
+            if (remembered) {
+                try {
+                    let user = JSON.parse(remembered);
+                    document.getElementById('loginEmail').value = user.email || '';
+                    document.getElementById('loginPassword').value = user.password || '';
+                    document.getElementById('rememberMe').checked = true;
+                } catch (e) {}
+            }
+        };
+
+        function showSection(section) {
+            document.getElementById('loginSection').classList.toggle('hidden', section !== 'login');
+            document.getElementById('signupSection').classList.toggle('hidden', section !== 'signup');
+            document.getElementById('loginTab').classList.toggle('active', section === 'login');
+            document.getElementById('signupTab').classList.toggle('active', section === 'signup');
+        }
+
+        // LUDS8 validation for password
+        function validatePasswordLUDS8(password) {
+            return {
+                lower: /[a-z]/.test(password),
+                upper: /[A-Z]/.test(password),
+                digit: /[0-9]/.test(password),
+                special: /[^a-zA-Z0-9]/.test(password),
+                length: password.length >= 8
+            };
+        }
+
+        function updateLUDSChecklist(password) {
+            const luds = validatePasswordLUDS8(password);
+            const update = (id, ok) => {
+                const li = document.getElementById(id);
+                li.className = 'luds-item' + (ok ? ' checked' : '');
+                li.querySelector('.luds-check').textContent = ok ? '✓' : '✗';
+            };
+            update('luds-lower', luds.lower);
+            update('luds-upper', luds.upper);
+            update('luds-digit', luds.digit);
+            update('luds-special', luds.special);
+            update('luds-length', luds.length);
+        }
+
+        function validatePassword(password) {
+            // For the signup form: strictly require all LUDS8 rules
+            const luds = validatePasswordLUDS8(password);
+            return luds.lower && luds.upper && luds.digit && luds.special && luds.length;
+        }
+
+        function getAccounts() {
+            const accounts = localStorage.getItem('accounts');
+            return accounts ? JSON.parse(accounts) : [];
+        }
+
+        function saveAccounts(accounts) {
+            localStorage.setItem('accounts', JSON.stringify(accounts));
+        }
+
+        function handleSignup(event) {
+            event.preventDefault();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const errorDiv = document.getElementById('passwordError');
+            const msgDiv = document.getElementById('signupMsg');
+            errorDiv.textContent = '';
+            msgDiv.textContent = '';
+            msgDiv.className = "";
+            updateLUDSChecklist(password);
+            if (!validatePassword(password)) {
+                errorDiv.textContent = "Password must follow LUDS8: lowercase, uppercase, digit, special character, 8+ chars.";
+                return false;
+            }
+            let accounts = getAccounts();
+            if (accounts.some(acc => acc.email === email)) {
+                errorDiv.textContent = "Email already registered.";
+                return false;
+            }
+            accounts.push({email, password});
+            saveAccounts(accounts);
+            msgDiv.textContent = "Sign up successful! Please log in.";
+            msgDiv.className = "success";
+            document.getElementById('signupForm').reset();
+            updateLUDSChecklist('');
+            setTimeout(() => showSection('login'), 1100);
+            return false;
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const remember = document.getElementById('rememberMe').checked;
+            const msgDiv = document.getElementById('loginMsg');
+            msgDiv.textContent = '';
+            msgDiv.className = "";
+            let accounts = getAccounts();
+            const match = accounts.find(acc => acc.email === email && acc.password === password);
+            if (match) {
+                localStorage.setItem('loggedIn', '1');
+                localStorage.setItem('loggedInUser', email);
+                if (remember) {
+                    localStorage.setItem('rememberedUser', JSON.stringify({email: email, password: password}));
+                } else {
+                    localStorage.removeItem('rememberedUser');
+                }
+                window.location.href = "calculator.html";
+            } else {
+                msgDiv.textContent = "Invalid email or password.";
+                msgDiv.className = "error";
+                localStorage.removeItem('rememberedUser');
+            }
+            document.getElementById('loginForm').reset();
+            return false;
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const iconSpan = btn.querySelector('span');
+            if (input.type === "password") {
+                input.type = "text";
+                iconSpan.textContent = "🙈";
+            } else {
+                input.type = "password";
+                iconSpan.textContent = "👁️";
+            }
+        }
+
+        // Dummy Social Signup Functionality
+        function socialSignup(provider) {
+            alert("Social sign up with " + provider + " is currently a placeholder.\nIntegrate real OAuth logic in production.");
+        }
+
+        // Update checklist on load (for browser's autofill)
+        document.addEventListener('DOMContentLoaded', function() {
+            updateLUDSChecklist(document.getElementById('signupPassword').value);
+        });
+    </script>
+</body>
+</html>

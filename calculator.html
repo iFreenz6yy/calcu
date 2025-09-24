@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body, html {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            min-width: 100vw;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+            background: url('neon1.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+        .calc-container {
+            width: 350px;
+            margin: 70px auto;
+            background: rgba(255,255,255,0.28);
+            backdrop-filter: blur(18px);
+            border-radius: 16px;
+            box-shadow: 0 0 38px #42a5f5cc, 0 0 15px #00e6ff99, 0 0 2px #90caf9;
+            padding: 30px 28px 28px 28px;
+            border: 3px solid #42a5f5;
+            position: relative;
+            z-index: 1;
+            animation: neon-border 2s linear infinite alternate;
+        }
+        @keyframes neon-border {
+            0% {
+                box-shadow:
+                    0 0 18px #42a5f5cc,
+                    0 0 8px #00e6ff99,
+                    0 0 2px #90caf9;
+                border-color: #42a5f5;
+            }
+            40% {
+                box-shadow:
+                    0 0 28px #00e6ff,
+                    0 0 13px #42a5f5,
+                    0 0 6px #90caf9;
+                border-color: #00e6ff;
+            }
+            100% {
+                box-shadow:
+                    0 0 38px #42a5f5cc,
+                    0 0 15px #00e6ff99,
+                    0 0 2px #90caf9;
+                border-color: #42a5f5;
+            }
+        }
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .calc-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #42a5f5;
+            background: #fff;
+            box-shadow: 0 1.5px 6px #42a5f550;
+            margin-right: 0;
+        }
+        .logout-btn {
+            background: #e53935;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 5px 13px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s, color 0.2s;
+        }
+        .logout-btn:hover {
+            background: #b71c1c;
+            color: #fff;
+            box-shadow: 0 0 8px #e5393566;
+        }
+        .display {
+            width: 100%;
+            height: 54px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            font-size: 29px;
+            text-align: right;
+            padding: 11px;
+            margin-bottom: 17px;
+            border: 1.5px solid #90caf9;
+            box-sizing: border-box;
+        }
+        /* Enhanced buttons grid */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            grid-template-rows: repeat(5, 54px);
+            gap: 13px;
+            justify-content: center;
+        }
+        .buttons button {
+            font-size: 22px;
+            border: none;
+            border-radius: 12px;
+            background: #f5f5f57c;
+            padding: 0;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.11s;
+            box-shadow: 0 2px 5px #90caf933;
+        }
+        /* Place numbers in a classic calculator layout */
+        .btn-0   { grid-column: 1 / span 2; grid-row: 5; }
+        .btn-dot { grid-column: 3; grid-row: 5; }
+        .btn-eq  { grid-column: 4; grid-row: 5; background: #1565c0; color: #fff;}
+        .btn-eq:hover { background: #0d47a1; color: #fff; box-shadow: 0 0 10px #1976d2aa;}
+        .btn-clear { grid-column: 1 / span 2; grid-row: 1; background: #e53935; color: #fff;}
+        .btn-clear:hover { background: #b71c1c; color: #fff; box-shadow: 0 0 10px #e5393566;}
+        .btn-div { grid-column: 3; grid-row: 1;}
+        .btn-mul { grid-column: 4; grid-row: 1;}
+        .btn-7 { grid-column: 1; grid-row: 2;}
+        .btn-8 { grid-column: 2; grid-row: 2;}
+        .btn-9 { grid-column: 3; grid-row: 2;}
+        .btn-sub { grid-column: 4; grid-row: 2; }
+        .btn-4 { grid-column: 1; grid-row: 3;}
+        .btn-5 { grid-column: 2; grid-row: 3;}
+        .btn-6 { grid-column: 3; grid-row: 3;}
+        .btn-add { grid-column: 4; grid-row: 3 / span 2; background: #42a5f5; color: #fff; font-size: 29px;}
+        .btn-add:hover { background: #1976d2; color: #fff; box-shadow: 0 0 10px #42a5f577;}
+        .btn-1 { grid-column: 1; grid-row: 4;}
+        .btn-2 { grid-column: 2; grid-row: 4;}
+        .btn-3 { grid-column: 3; grid-row: 4;}
+        /* Operators */
+        .buttons button.operator {
+            background: #42a5f5;
+            color: #fff;
+            font-size: 22px;
+        }
+        .buttons button.operator:hover {
+            background: #1976d2;
+            color: #fff;
+            box-shadow: 0 0 10px #42a5f577;
+        }
+        .buttons button:hover {
+            background: #b3e5fc;
+            color: #1976d2;
+            box-shadow: 0 0 6px #42a5f577;
+            transform: scale(1.06);
+        }
+        /* Responsive for smaller screens */
+        @media (max-width: 400px) {
+            .calc-container { width: 97vw; padding: 8vw 2vw 4vw 2vw;}
+            .buttons { grid-template-columns: repeat(4, 18vw); grid-template-rows: repeat(5, 13vw);}
+        }
+    </style>
+</head>
+<body>
+    <div class="calc-container">
+        <div class="calc-header">
+            <img src="toxic.png" alt="Logo" class="calc-logo" id="calcLogo">
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <input type="text" class="display" id="display" value="0" readonly>
+        <div class="buttons">
+            <button class="btn-clear" onclick="clearDisplay()">C</button>
+            <button class="operator btn-div" onclick="appendOperator('/')">÷</button>
+            <button class="operator btn-mul" onclick="appendOperator('*')">×</button>
+            <button class="btn-7" onclick="append('7')">7</button>
+            <button class="btn-8" onclick="append('8')">8</button>
+            <button class="btn-9" onclick="append('9')">9</button>
+            <button class="operator btn-sub" onclick="appendOperator('-')">−</button>
+            <button class="btn-4" onclick="append('4')">4</button>
+            <button class="btn-5" onclick="append('5')">5</button>
+            <button class="btn-6" onclick="append('6')">6</button>
+            <button class="operator btn-add" onclick="appendOperator('+')">+</button>
+            <button class="btn-1" onclick="append('1')">1</button>
+            <button class="btn-2" onclick="append('2')">2</button>
+            <button class="btn-3" onclick="append('3')">3</button>
+            <button class="btn-0" onclick="append('0')">0</button>
+            <button class="btn-dot" onclick="append('.')">.</button>
+            <button class="btn-eq" onclick="calculateResult()">=</button>
+        </div>
+    </div>
+    <script>
+        // Redirect to login if not logged in
+        if (!localStorage.getItem('loggedIn') || !localStorage.getItem('loggedInUser')) {
+            window.location.href = "index.html";
+        }
+
+        let display = document.getElementById('display');
+        let currentInput = '';
+        let lastWasOperator = false;
+
+        function append(num) {
+            if (display.value === "Error") {
+                currentInput = '';
+            }
+            if (num === '.' && (currentInput === '' || lastToken().includes('.'))) {
+                if (currentInput === '' || /[+\-*/]$/.test(currentInput)) currentInput += '0';
+                currentInput += '.';
+                display.value = currentInput.replace(/\*/g, '×').replace(/\//g, '÷').replace(/\-/g, '−');
+                lastWasOperator = false;
+                return;
+            }
+            currentInput += num;
+            display.value = currentInput.replace(/\*/g, '×').replace(/\//g, '÷').replace(/\-/g, '−');
+            lastWasOperator = false;
+        }
+
+        function appendOperator(op) {
+            if (display.value === "Error") {
+                currentInput = '';
+            }
+            if (currentInput === '') {
+                if (op === '-') { // Allow negative start
+                    currentInput = '-';
+                    display.value = currentInput;
+                }
+                return;
+            }
+            if (/[+\-*/]$/.test(currentInput)) {
+                currentInput = currentInput.slice(0, -1) + op;
+            } else {
+                currentInput += op;
+            }
+            display.value = currentInput.replace(/\*/g, '×').replace(/\//g, '÷').replace(/\-/g, '−');
+            lastWasOperator = true;
+        }
+
+        function lastToken() {
+            let tokens = currentInput.split(/[+\-*/]/);
+            return tokens[tokens.length - 1];
+        }
+
+        function calculateResult() {
+            try {
+                let expression = currentInput.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+                if (/[+\-*/]$/.test(expression)) {
+                    expression = expression.slice(0, -1);
+                }
+                let result = eval(expression);
+                if (result === undefined || isNaN(result) || !isFinite(result)) {
+                    display.value = "Error";
+                    currentInput = '';
+                } else {
+                    display.value = result;
+                    currentInput = result.toString();
+                }
+            } catch (e) {
+                display.value = "Error";
+                currentInput = '';
+            }
+        }
+
+        function clearDisplay() {
+            currentInput = '';
+            display.value = '0';
+        }
+
+        function logout() {
+            localStorage.removeItem('loggedIn');
+            localStorage.removeItem('loggedInUser');
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>
